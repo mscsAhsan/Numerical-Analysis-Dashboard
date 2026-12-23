@@ -9,14 +9,14 @@ import baked from './data/students.json'
 import { MAX, pct, fmt, enrich, averages, componentPercents, parseCsvStudents, toCsv, computeDerived, EDIT_FIELDS, getField, setField, toFullCsv } from './lib.js'
 
 const THEMES = [
-  { name: 'Navy', accent: '#1B2A6B', accent2: '#3B5BDB' },
-  { name: 'Emerald', accent: '#0B6B4F', accent2: '#12B886' },
-  { name: 'Violet', accent: '#5F3DC4', accent2: '#9775FA' },
-  { name: 'Crimson', accent: '#A61E4D', accent2: '#F06595' },
-  { name: 'Amber', accent: '#B7791F', accent2: '#F59F00' },
-  { name: 'Slate', accent: '#334155', accent2: '#64748B' },
+  { name: 'Cobalt', accent: '#2B3FD6', accent2: '#4C63F5', dark: '#8C9BFF' },
+  { name: 'Emerald', accent: '#067A5B', accent2: '#0FA77C', dark: '#3DD9AC' },
+  { name: 'Violet', accent: '#6236C9', accent2: '#8257E6', dark: '#B79BFF' },
+  { name: 'Crimson', accent: '#B5204F', accent2: '#DB3A6C', dark: '#FF86AB' },
+  { name: 'Amber', accent: '#98590A', accent2: '#C67A0C', dark: '#FFC25C' },
+  { name: 'Slate', accent: '#33425C', accent2: '#566987', dark: '#A7B8D6' },
 ]
-const PIE_COLORS = ['#1B2A6B', '#3B5BDB', '#12B886', '#F59F00', '#F06595', '#9775FA', '#94A3B8']
+const PIE_COLORS = ['#0FA77C', '#2FA8C9', '#4C63F5', '#8257E6', '#E9A23B', '#E4577A']
 
 function useLocal(key, init) {
   const [v, setV] = useState(() => {
@@ -112,8 +112,8 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
     const t = THEMES[themeIdx] || THEMES[0]
-    document.documentElement.style.setProperty('--accent', t.accent)
-    document.documentElement.style.setProperty('--accent2', t.accent2)
+    document.documentElement.style.setProperty('--accent', dark ? t.dark : t.accent)
+    document.documentElement.style.setProperty('--accent2', dark ? t.dark : t.accent2)
   }, [dark, themeIdx])
 
   const suggestions = useMemo(() => {
@@ -301,23 +301,7 @@ function Overview({ students, avg, openStudent }) {
 
   return (
     <div>
-      <div className="hero-band">
-        <div className="hero-band-main">
-          <div className="hero-band-kicker">Numerical Analysis · MT241T</div>
-          <h2>Class Command Centre</h2>
-          <p>BSEE 2025 · {students.length} students · Instructor: Dr Aqeel Ur Rehman</p>
-          <div className="hero-band-tags">
-            <span className="glass-tag">Class average {fmt(avg.total)} / 100</span>
-            <span className="glass-tag">{eightyPlus} at 80+</span>
-            <span className="glass-tag">{passed}/{students.length} at 50+</span>
-          </div>
-        </div>
-        <div className="hero-band-side">
-          <div className="hero-band-num">{fmt(avg.total)}</div>
-          <div className="hero-band-label">Class Average Total</div>
-          <Spark data={histSpark} />
-        </div>
-      </div>
+      <ClassCurve list={byTotal} avg={avg.total} passed={passed} eightyPlus={eightyPlus} openStudent={openStudent} />
 
       <div className="grid stats">
         <StatCard icon="users" label="Students" value={students.length} sub="BSEE 2025" />
@@ -423,6 +407,44 @@ function Overview({ students, avg, openStudent }) {
         <Leaderboard title="Bottom 10" list={bottom} openStudent={openStudent} />
       </div>
     </div>
+  )
+}
+
+function ClassCurve({ list, avg, passed, eightyPlus, openStudent }) {
+  const [hover, setHover] = useState(null)
+  const curve = [...list].reverse()
+  const tone = (t) => (t >= 80 ? 'hi' : t >= 50 ? 'mid' : 'lo')
+  return (
+    <section className="curve" aria-label="Class curve">
+      <div className="curve-head">
+        <div>
+          <div className="curve-num">{fmt(avg)}</div>
+          <div className="curve-cap">class average out of 100</div>
+        </div>
+        <div className="curve-read" aria-live="polite">
+          {hover ? (
+            <><b>{hover.name}</b><span>{hover.roll}, rank {hover.rank}, {fmt(hover.total)} marks</span></>
+          ) : (
+            <><b>The whole class, lowest to highest</b><span>Point at a bar to read it. Select it to open the student.</span></>
+          )}
+        </div>
+      </div>
+      <div className="curve-plot" onMouseLeave={() => setHover(null)}>
+        {avg != null && <div className="curve-avg" style={{ bottom: `${avg}%` }}><span>average</span></div>}
+        {curve.map((s) => (
+          <button key={s.roll} className={`curve-bar ${tone(s.total)}`}
+            style={{ height: `${Math.max(1.5, s.total ?? 0)}%` }}
+            aria-label={`${s.name}, ${fmt(s.total)} out of 100`}
+            onMouseEnter={() => setHover(s)} onFocus={() => setHover(s)}
+            onClick={() => openStudent(s.roll)} />
+        ))}
+      </div>
+      <div className="curve-legend">
+        <span><i className="hi" />{eightyPlus} at 80 or above</span>
+        <span><i className="mid" />{passed - eightyPlus} from 50 to 80</span>
+        <span><i className="lo" />{list.length - passed} below 50</span>
+      </div>
+    </section>
   )
 }
 
@@ -752,7 +774,7 @@ function Settings({ dark, setDark, themeIdx, setThemeIdx, density, setDensity, c
             {THEMES.map((t, i) => (
               <button key={t.name} title={t.name}
                 className={i === themeIdx ? 'swatch active' : 'swatch'}
-                style={{ background: `linear-gradient(135deg, ${t.accent}, ${t.accent2})` }}
+                style={{ background: t.accent2 }}
                 onClick={() => setThemeIdx(i)} />
             ))}
           </div>
