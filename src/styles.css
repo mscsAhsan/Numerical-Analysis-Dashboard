@@ -493,3 +493,25 @@ html[data-theme="dark"] .topbar { background: rgba(13, 22, 40, 0.95); }
   .topbar, .main-wrap main, .main-wrap .footer { max-width: none; }
   .hero-band { margin-bottom: 14px; }
 }
+
+/* Glass theme */
+
+:root{--card:rgba(255,255,255,.58);--border:rgba(40,55,110,.14);--text:#17203d;--muted:#55607d;--solid:#f4f6ff;--shadow:inset 0 1px 0 rgba(255,255,255,.5),0 18px 40px -24px rgba(20,30,80,.45)}
+html[data-theme="dark"]{--card:rgba(255,255,255,.07);--border:rgba(255,255,255,.15);--text:#eef2ff;--muted:#aab4d4;--solid:#141b3d;--shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 40px -24px #000}
+html{background:#eef2ff}html[data-theme="dark"]{background:#0b1030}
+body{background:transparent;font-family:Sora,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 8% 8%,rgba(99,102,241,.38),transparent 45%),radial-gradient(circle at 92% 88%,rgba(20,184,166,.36),transparent 45%),radial-gradient(circle at 80% 10%,rgba(244,114,182,.18),transparent 35%)}
+.card,.topbar,.sidebar,.tab,.side-card{background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.card{border-radius:20px;min-width:0}
+.topbar{color:var(--text);border-radius:20px}
+.topbar .icon-btn,.topbar .brand-badge{background:var(--accent);color:#fff}
+.search,.filter,.select,input[type=number],input[type=email],input[type=password],input[type=url],select{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:12px}
+select option{color:#17203d;background:#fff}
+.sugg,.chart-tip{background:var(--solid);color:var(--text)}
+.sticky-col,.tbl th{background:var(--solid)}
+.tab.active{background:var(--accent);color:#fff}
+.btn{border-radius:12px}.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.stat-label{text-transform:none;letter-spacing:0;font-size:13px}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+@media(max-width:700px){.grid.two{grid-template-columns:minmax(0,1fr)}.grid.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:14px;border-radius:16px}input,select{font-size:16px!important}}
+@media print{body::before{display:none}.card{box-shadow:none}}
