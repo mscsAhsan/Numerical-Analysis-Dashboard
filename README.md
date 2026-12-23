@@ -2,7 +2,7 @@
 
 React + Vite dashboard for the Numerical Analysis class (BSEE 2025, ITU Lahore).
 Search any student by roll number or name to see full marks detail, class
-overview with graphs, leaderboard, compare mode, grade projection, dark mode
+overview with graphs, leaderboard, compare mode, total projection, dark mode
 and accent themes.
 
 ## Run locally
@@ -44,7 +44,7 @@ Assignment best-1 4 = 100.
 
 Open the **Admin** tab and sign in with an authorized ITU email
 (course TA or Instructor) and the admin password to update any student's
-marks directly in the dashboard. Totals, aggregate, rank and grade
+marks directly in the dashboard. Totals, aggregate, and rank
 recalculate instantly everywhere (Overview, Students, student detail,
 Compare). A change log records who changed what and when.
 

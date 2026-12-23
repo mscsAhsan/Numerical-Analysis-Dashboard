@@ -8,22 +8,6 @@ export const pct = (v, max) => (v == null || max == null ? null : (v / max) * 10
 export const fmt = (v, d = 2) => (v == null || Number.isNaN(v) ? '—' : Number(v).toFixed(d))
 export const fmt0 = (v) => (v == null || Number.isNaN(v) ? '—' : String(Math.round(v)))
 
-export function gradeOf(total) {
-  if (total == null) return '—'
-  if (total >= 90) return 'A+'
-  if (total >= 85) return 'A'
-  if (total >= 80) return 'A-'
-  if (total >= 75) return 'B+'
-  if (total >= 70) return 'B'
-  if (total >= 65) return 'B-'
-  if (total >= 60) return 'C+'
-  if (total >= 55) return 'C'
-  if (total >= 50) return 'C-'
-  if (total >= 45) return 'D+'
-  if (total >= 40) return 'D'
-  return 'F'
-}
-
 export function enrich(students) {
   const sorted = [...students].sort((a, b) => (b.total ?? -1) - (a.total ?? -1))
   const rankByRoll = {}
@@ -34,7 +18,6 @@ export function enrich(students) {
     percentile: students.length > 1
       ? Math.round(((students.length - rankByRoll[s.roll]) / (students.length - 1)) * 100)
       : 100,
-    grade: gradeOf(s.total),
   }))
 }
 
@@ -108,12 +91,12 @@ export function parseCsvStudents(text) {
 }
 
 export function toCsv(students) {
-  const head = ['Sr.#','Student Name','Enrollment ID','Quiz 1 /10','Quiz 2 /15','Quiz 3 /15','Quiz 4 (Ungraded) /15','Quiz 5 /15','Assignment 1 /50','Assignment 2 /30','Mid Total /30','CEP /7','Pre-Finals Aggregate /50','Final /50','Quizzes 9%','Assignments 4%','Total /100','Grade','Rank']
+  const head = ['Sr.#','Student Name','Enrollment ID','Quiz 1 /10','Quiz 2 /15','Quiz 3 /15','Quiz 4 (Ungraded) /15','Quiz 5 /15','Assignment 1 /50','Assignment 2 /30','Mid Total /30','CEP /7','Pre-Finals Aggregate /50','Final /50','Quizzes 9%','Assignments 4%','Total /100','Rank']
   const esc = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`
   const lines = students.map((s) => [
     s.sr, s.name, s.roll, s.quiz1, s.quiz2, s.quiz3, s.quiz4, s.quiz5,
     s.assignment1, s.assignment2, s.midTotal, s.cep, s.aggregate, s.final,
-    s.quizWeight, s.assignmentWeight, s.total, s.grade, s.rank,
+    s.quizWeight, s.assignmentWeight, s.total, s.rank,
   ].map(esc).join(','))
   return [head.map(esc).join(','), ...lines].join('\n')
 }
@@ -177,13 +160,13 @@ export function computeDerived(s) {
 }
 
 export function toFullCsv(students) {
-  const head = ['Sr.#','Student Name','Enrollment ID','Quiz 1 /10','Quiz 2 /15','Quiz 3 /15','Quiz 4 (Ungraded) /15','Quiz 5 /15','Quiz 6 /10','Assignment 1 /50','Assignment 2 /30','Mid Q1 /6','Mid Q2 /6','Mid Q3 /6','Mid Q4 /6','Mid Q5 /6','Mid Total /30','CEP /7','Final Q1 /10','Final Q2 /10','Final Q3 /10','Final Q4 /10','Final Q5 /10','Pre-Finals Aggregate /50','Final /50','Quizzes 9%','Assignments 4%','Total /100','Grade','Rank']
+  const head = ['Sr.#','Student Name','Enrollment ID','Quiz 1 /10','Quiz 2 /15','Quiz 3 /15','Quiz 4 (Ungraded) /15','Quiz 5 /15','Quiz 6 /10','Assignment 1 /50','Assignment 2 /30','Mid Q1 /6','Mid Q2 /6','Mid Q3 /6','Mid Q4 /6','Mid Q5 /6','Mid Total /30','CEP /7','Final Q1 /10','Final Q2 /10','Final Q3 /10','Final Q4 /10','Final Q5 /10','Pre-Finals Aggregate /50','Final /50','Quizzes 9%','Assignments 4%','Total /100','Rank']
   const esc = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`
   const r2 = (v) => (v == null ? '' : Math.round(v * 100) / 100)
   const lines = students.map((s) => [
     s.sr, s.name, s.roll, s.quiz1, s.quiz2, s.quiz3, s.quiz4, s.quiz5, s.quiz6,
     s.assignment1, s.assignment2, ...s.midQ, r2(s.midTotal), s.cep, ...s.finalQ,
-    r2(s.aggregate), r2(s.final), r2(s.quizWeight), r2(s.assignmentWeight), r2(s.total), s.grade, s.rank,
+    r2(s.aggregate), r2(s.final), r2(s.quizWeight), r2(s.assignmentWeight), r2(s.total), s.rank,
   ].map(esc).join(','))
   return [head.map(esc).join(','), ...lines].join('\n')
 }

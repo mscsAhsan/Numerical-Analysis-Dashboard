@@ -5,7 +5,7 @@ import {
   PieChart, Pie, Cell, Legend,
 } from 'recharts'
 import baked from './data/students.json'
-import { MAX, pct, fmt, gradeOf, enrich, averages, componentPercents, parseCsvStudents, toCsv, computeDerived, EDIT_FIELDS, getField, setField, toFullCsv } from './lib.js'
+import { MAX, pct, fmt, enrich, averages, componentPercents, parseCsvStudents, toCsv, computeDerived, EDIT_FIELDS, getField, setField, toFullCsv } from './lib.js'
 
 const THEMES = [
   { name: 'Navy', accent: '#1B2A6B', accent2: '#3B5BDB' },
@@ -213,7 +213,7 @@ function Overview({ students, avg, openStudent }) {
     { name: 'Final', avg: pct(avg.final, MAX.final) },
   ]
   const bands = useMemo(() => {
-    const defs = [['90+', 90, 101], ['80–89', 80, 90], ['70–79', 70, 80], ['60–69', 60, 70], ['50–59', 50, 60], ['40–49', 40, 50], ['Below 40', 0, 40]]
+    const defs = [['90–100', 90, 101], ['80–90', 80, 90], ['70–80', 70, 80], ['60–70', 60, 70], ['50–60', 50, 60], ['Below 50', 0, 50]]
     return defs.map(([name, lo, hi]) => ({
       name, value: students.filter((s) => s.total != null && s.total >= lo && s.total < hi).length,
     })).filter((b) => b.value > 0)
@@ -223,7 +223,7 @@ function Overview({ students, avg, openStudent }) {
     <div>
       <div className="grid stats">
         <StatCard label="Students" value={students.length} sub="BSEE 2025" />
-        <StatCard label="Class Average Total" value={`${fmt(avg.total)} / 100`} sub={`Grade ${gradeOf(avg.total)}`} />
+        <StatCard label="Class Average Total" value={`${fmt(avg.total)} / 100`} sub="Aggregate + Final" />
         <StatCard label="Highest" value={`${fmt(top[0]?.total)} / 100`} sub={top[0] ? `${top[0].name} (${top[0].roll})` : ''} />
         <StatCard label="Lowest" value={`${fmt(bottom[0]?.total)} / 100`} sub={bottom[0] ? `${bottom[0].name} (${bottom[0].roll})` : ''} />
         <StatCard label="Average Aggregate" value={`${fmt(avg.aggregate)} / 50`} sub="Pre-finals" />
@@ -238,7 +238,7 @@ function Overview({ students, avg, openStudent }) {
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={hist}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-              <XAxis dataKey="range" tick={{ fontSize: 11, fill: 'var(--muted)' }} />
+              <XAxis dataKey="range" interval={0} angle={-35} textAnchor="end" height={52} tick={{ fontSize: 10, fill: 'var(--muted)' }} />
               <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: 'var(--muted)' }} />
               <Tooltip />
               <Bar dataKey="count" name="Students" fill="var(--accent2)" radius={[6, 6, 0, 0]} />
@@ -246,10 +246,10 @@ function Overview({ students, avg, openStudent }) {
           </ResponsiveContainer>
         </div>
         <div className="card">
-          <h3>Grade Bands (Total / 100)</h3>
-          <ResponsiveContainer width="100%" height={260}>
-            <PieChart>
-              <Pie data={bands} dataKey="value" nameKey="name" innerRadius={55} outerRadius={90} paddingAngle={2} label>
+          <h3>Marks Bands (Total / 100)</h3>
+          <ResponsiveContainer width="100%" height={285}>
+            <PieChart margin={{ top: 16, right: 24, bottom: 4, left: 24 }}>
+              <Pie data={bands} dataKey="value" nameKey="name" innerRadius={46} outerRadius={76} paddingAngle={2} label>
                 {bands.map((b, i) => <Cell key={b.name} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
               </Pie>
               <Tooltip /><Legend />
@@ -263,7 +263,7 @@ function Overview({ students, avg, openStudent }) {
         <ResponsiveContainer width="100%" height={260}>
           <BarChart data={compAvg}>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-            <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'var(--muted)' }} />
+            <XAxis dataKey="name" interval={0} angle={-28} textAnchor="end" height={54} tick={{ fontSize: 10, fill: 'var(--muted)' }} />
             <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: 'var(--muted)' }} />
             <Tooltip formatter={(v) => [`${fmt(v, 1)}%`, 'Class average']} />
             <Bar dataKey="avg" name="Class average %" fill="var(--accent)" radius={[6, 6, 0, 0]} />
@@ -290,7 +290,6 @@ function Leaderboard({ title, list, openStudent }) {
             <span className="leader-name">{s.name}<small>{s.roll}</small></span>
             <Bar01 value={s.total} />
             <b>{fmt(s.total)}</b>
-            <span className="grade-pill">{s.grade}</span>
           </button>
         ))}
       </div>
@@ -306,7 +305,7 @@ function StudentsTable({ students, openStudent, density }) {
     ['rank', 'Rank'], ['name', 'Student'], ['roll', 'Roll No'],
     ['quizWeight', 'Quiz /9'], ['assignmentWeight', 'Assign /4'],
     ['midTotal', 'Mid /30'], ['cep', 'CEP /7'], ['aggregate', 'Aggregate /50'],
-    ['final', 'Final /50'], ['total', 'Total /100'], ['grade', 'Grade'],
+    ['final', 'Final /50'], ['total', 'Total /100'],
   ]
   const rows = useMemo(() => {
     const q = filter.trim().toLowerCase()
@@ -358,7 +357,6 @@ function StudentsTable({ students, openStudent, density }) {
                 <td>{fmt(s.midTotal)}</td><td>{fmt(s.cep)}</td>
                 <td>{fmt(s.aggregate)}</td><td>{fmt(s.final)}</td>
                 <td><b>{fmt(s.total)}</b></td>
-                <td><span className="grade-pill">{s.grade}</span></td>
               </tr>
             ))}
           </tbody>
@@ -412,7 +410,6 @@ function StudentDetail({ s, students, avg, back }) {
           <div className="hero-tags">
             <span className="tag">Rank #{s.rank} of {students.length}</span>
             <span className="tag">{s.percentile}th percentile</span>
-            <span className="tag">Grade {s.grade}</span>
           </div>
         </div>
         <div className="hero-total">
@@ -464,7 +461,7 @@ function StudentDetail({ s, students, avg, back }) {
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={vsAvg}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-              <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'var(--muted)' }} />
+              <XAxis dataKey="name" interval={0} angle={-28} textAnchor="end" height={54} tick={{ fontSize: 10, fill: 'var(--muted)' }} />
               <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: 'var(--muted)' }} />
               <Tooltip formatter={(v) => `${fmt(v, 1)}%`} />
               <Legend />
@@ -489,7 +486,7 @@ function StudentDetail({ s, students, avg, back }) {
 
       <div className="grid two no-print">
         <div className="card">
-          <h3>Grade Projection</h3>
+          <h3>Total Projection</h3>
           <p className="hint">Slide the expected final marks to see the projected total.</p>
           <div className="slider-row">
             <input type="range" min="0" max="50" step="0.5" value={expectedFinal}
@@ -498,7 +495,6 @@ function StudentDetail({ s, students, avg, back }) {
           </div>
           <div className="projection">
             Projected total: <b>{fmt(projected)} / 100</b>
-            <span className="grade-pill big">{gradeOf(projected)}</span>
           </div>
           <p className="hint">Aggregate {fmt(s.aggregate)} + Final {fmt(Number(expectedFinal), 1)} = {fmt(projected)}</p>
         </div>
@@ -511,7 +507,7 @@ function StudentDetail({ s, students, avg, back }) {
                 const need = target - (s.aggregate ?? 0)
                 return (
                   <tr key={target}>
-                    <td>{target} ({gradeOf(target)})</td>
+                    <td>{target}</td>
                     <td>{need <= 0 ? '0' : fmt(need)}</td>
                     <td>{need <= 0 ? 'Already secured' : need > 50 ? 'Not possible' : 'Achievable'}</td>
                   </tr>
@@ -536,7 +532,7 @@ function Compare({ students }) {
     name: c.name, [a.name]: c.value, [b.name]: componentPercents(b)[i].value,
   }))
   const rows = [
-    ['Total / 100', a.total, b.total], ['Grade', a.grade, b.grade],
+    ['Total / 100', a.total, b.total],
     ['Rank', `#${a.rank}`, `#${b.rank}`],
     ['Aggregate / 50', a.aggregate, b.aggregate], ['Final / 50', a.final, b.final],
     ['Mid / 30', a.midTotal, b.midTotal], ['Quizzes / 9', a.quizWeight, b.quizWeight],
@@ -559,7 +555,7 @@ function Compare({ students }) {
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={chart}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-              <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'var(--muted)' }} />
+              <XAxis dataKey="name" interval={0} angle={-28} textAnchor="end" height={54} tick={{ fontSize: 10, fill: 'var(--muted)' }} />
               <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: 'var(--muted)' }} />
               <Tooltip formatter={(v) => `${fmt(v, 1)}%`} />
               <Legend />
@@ -570,6 +566,7 @@ function Compare({ students }) {
         </div>
         <div className="card">
           <h3>Head to Head</h3>
+          <div className="table-scroll">
           <table className="tbl mini">
             <thead><tr><th>Component</th><th>{a.name}</th><th>{b.name}</th></tr></thead>
             <tbody>
@@ -581,6 +578,7 @@ function Compare({ students }) {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       </div>
     </div>
@@ -717,7 +715,7 @@ function AdminPortal({ students, admin, setAdmin, applyEdit, resetEdits, editCou
           <button className="btn ghost" onClick={logout}>Log out</button>
         </div>
         <p className="hint">
-          Edit any mark below — totals, aggregate, rank and grade recalculate instantly across the whole dashboard.
+          Edit any mark below — totals, aggregate and rank recalculate instantly across the whole dashboard.
           Blank = not entered. {editCount > 0
             ? `${editCount} local edit${editCount === 1 ? '' : 's'} saved in this browser.`
             : 'No local edits yet — showing sheet data.'}
@@ -737,7 +735,7 @@ function AdminPortal({ students, admin, setAdmin, applyEdit, resetEdits, editCou
               <tr>
                 <th className="sticky-col">Student</th>
                 {EDIT_FIELDS.map((f) => <th key={f.key}>{f.label}<br /><small>/ {f.max}</small></th>)}
-                <th>Aggregate /50</th><th>Final /50</th><th>Total /100</th><th>Grade</th><th>Rank</th>
+                <th>Aggregate /50</th><th>Final /50</th><th>Total /100</th><th>Rank</th>
               </tr>
             </thead>
             <tbody>
@@ -753,7 +751,6 @@ function AdminPortal({ students, admin, setAdmin, applyEdit, resetEdits, editCou
                   <td><b>{fmt(s.aggregate)}</b></td>
                   <td><b>{fmt(s.final)}</b></td>
                   <td><b>{fmt(s.total)}</b></td>
-                  <td><span className="grade-pill">{s.grade}</span></td>
                   <td>#{s.rank}</td>
                 </tr>
               ))}
