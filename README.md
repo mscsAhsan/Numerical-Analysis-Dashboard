@@ -2,8 +2,8 @@
 
 React + Vite dashboard for the Numerical Analysis class (BSEE 2025, ITU Lahore).
 Search any student by roll number or name to see full marks detail, class
-overview with graphs, leaderboard, compare mode, total projection, dark mode
-and accent themes.
+overview with graphs, leaderboard, compare mode, grade projection, glassmorphism dashboard shell with
+sidebar (bottom nav on mobile), dark mode and accent themes.
 
 ## Run locally
 
@@ -39,6 +39,10 @@ npm run preview
 
 Marking scheme: Final 50 + Mid 30 + Quiz best-3 (3% each) 9 + CEP 7 +
 Assignment best-1 4 = 100.
+
+Letter grading (total / 100): 90+ A+, 85+ A, 80+ B+, 75+ B, 70+ C+,
+65+ C, 60+ D+, 50+ D, below 50 F. Change it in `src/lib.js`
+(`GRADE_SCALE`) if ITU's official scale differs.
 
 ## TA / Instructor Admin Portal
 
