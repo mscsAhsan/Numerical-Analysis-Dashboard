@@ -476,3 +476,20 @@ html[data-theme="dark"] .admin-tbl .sticky-col { background: #16233C; }
   .compare-pickers select, select.filter { font-size: 14px; }
   .sugg { max-height: 55vh; }
 }
+
+/* ===== Overlap fix (Ahsan screenshot 23 Dec): hero was touching the topbar ===== */
+/* Content had no gap below the sticky topbar, so the hero band sat flush
+   against it and read as overlapping; on wide screens the content also
+   stretched edge-to-edge. Give the content column breathing room and a cap. */
+.main-wrap main { margin-top: 16px; }
+.topbar, .main-wrap main, .main-wrap .footer {
+  max-width: 1240px; margin-left: auto; margin-right: auto;
+}
+.hero-band { margin-bottom: 18px; align-items: center; }
+.topbar { z-index: 70; background: rgba(255, 255, 255, 0.95); }
+html[data-theme="dark"] .topbar { background: rgba(13, 22, 40, 0.95); }
+@media (max-width: 760px) {
+  .main-wrap main { margin-top: 12px; }
+  .topbar, .main-wrap main, .main-wrap .footer { max-width: none; }
+  .hero-band { margin-bottom: 14px; }
+}
