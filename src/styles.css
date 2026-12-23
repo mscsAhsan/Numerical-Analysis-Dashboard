@@ -441,3 +441,38 @@ html[data-theme="dark"] .stat-icon { color: var(--accent2); }
   .grid.stats { grid-template-columns: repeat(2, 1fr); }
   .stat-value { font-size: 20px; white-space: normal; }
 }
+
+/* ===== Overlap fixes: overlay surfaces must be near-solid ===== */
+/* Search suggestions + chart tooltips float over content: the translucent
+   glass card colour let text underneath show through and collide. */
+.sugg {
+  background: rgba(255, 255, 255, 0.99);
+  -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+  z-index: 80; max-height: min(60vh, 420px); overflow-y: auto;
+  box-shadow: 0 22px 48px rgba(15, 23, 52, 0.28), var(--glass-highlight);
+}
+html[data-theme="dark"] .sugg { background: rgba(16, 26, 46, 0.99); }
+.sugg button { align-items: center; }
+.sugg button > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.sugg button:hover { background: color-mix(in srgb, var(--accent2) 12%, transparent); }
+.sugg-total { flex: none; }
+.chart-tip {
+  background: rgba(255, 255, 255, 0.99);
+  box-shadow: 0 16px 36px rgba(15, 23, 52, 0.24);
+}
+html[data-theme="dark"] .chart-tip { background: rgba(16, 26, 46, 0.99); }
+/* Sticky topbar: raise opacity so scrolled content does not ghost through */
+.topbar { background: rgba(255, 255, 255, 0.88); }
+html[data-theme="dark"] .topbar { background: rgba(13, 22, 40, 0.88); }
+/* Admin sticky student column: solid so mark inputs do not show through
+   underneath it while the grid scrolls sideways */
+.admin-tbl .sticky-col { background: #EDF1FA; z-index: 2; }
+html[data-theme="dark"] .admin-tbl .sticky-col { background: #16233C; }
+/* Compare head-to-head: long student names in the header must wrap,
+   not clip at the card edge */
+.tbl.mini th { white-space: normal; overflow-wrap: anywhere; }
+.tbl.mini { table-layout: auto; }
+@media (max-width: 760px) {
+  .compare-pickers select, select.filter { font-size: 14px; }
+  .sugg { max-height: 55vh; }
+}
