@@ -377,17 +377,6 @@ html[data-theme="dark"] .search { background: rgba(11,18,32,0.55); }
 }
 html[data-theme="dark"] .stat-icon { color: var(--accent2); }
 .spark { width: 100%; height: 30px; display: block; margin-top: 8px; }
-.grade-pill {
-  display: inline-grid; place-items: center; min-width: 34px; padding: 3px 9px;
-  border-radius: 999px; font-size: 12.5px; font-weight: 850; line-height: 1.25;
-  border: 1px solid rgba(255,255,255,0.45); color: #fff;
-}
-.grade-pill.ga { background: linear-gradient(135deg, #0B6B4F, #12B886); }
-.grade-pill.gb { background: linear-gradient(135deg, var(--accent), var(--accent2)); }
-.grade-pill.gc { background: linear-gradient(135deg, #B7791F, #F59F00); }
-.grade-pill.gd { background: linear-gradient(135deg, #C05621, #ED8936); }
-.grade-pill.gf { background: linear-gradient(135deg, #A61E4D, #E03131); }
-.tag.grade-tag { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border-color: transparent; }
 .leader-row { grid-template-columns: 42px 1fr 110px auto; }
 .leader-score { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
 .rank.medal {

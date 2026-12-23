@@ -6,7 +6,7 @@ import {
   LineChart, Line, ScatterChart, Scatter, ZAxis, ReferenceLine, AreaChart, Area,
 } from 'recharts'
 import baked from './data/students.json'
-import { MAX, pct, fmt, enrich, averages, componentPercents, parseCsvStudents, toCsv, computeDerived, gradeOf, GRADE_SCALE, EDIT_FIELDS, getField, setField, toFullCsv } from './lib.js'
+import { MAX, pct, fmt, enrich, averages, componentPercents, parseCsvStudents, toCsv, computeDerived, EDIT_FIELDS, getField, setField, toFullCsv } from './lib.js'
 
 const THEMES = [
   { name: 'Navy', accent: '#1B2A6B', accent2: '#3B5BDB' },
@@ -65,12 +65,6 @@ function Spark({ data }) {
         strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
     </svg>
   )
-}
-function GradePill({ total }) {
-  const g = gradeOf(total)
-  const cls = g.startsWith('A') ? 'grade-pill ga' : g.startsWith('B') ? 'grade-pill gb'
-    : g.startsWith('C') ? 'grade-pill gc' : g === 'F' ? 'grade-pill gf' : 'grade-pill gd'
-  return <span className={cls}>{g}</span>
 }
 function StatCard({ label, value, sub, icon, spark }) {
   return (
@@ -226,7 +220,7 @@ export default function App() {
             {suggestions.map((s) => (
               <button key={s.roll} onClick={() => openStudent(s.roll)}>
                 <span><b>{s.roll}</b> — {s.name}</span>
-                <span className="sugg-total">{fmt(s.total)} / 100 · {gradeOf(s.total)}</span>
+                <span className="sugg-total">{fmt(s.total)} / 100</span>
               </button>
             ))}
           </div>
@@ -282,10 +276,17 @@ function Overview({ students, avg, openStudent }) {
     { name: 'Mid', avg: pct(avg.mid, MAX.midTotal) }, { name: 'CEP', avg: pct(avg.cep, MAX.cep) },
     { name: 'Final', avg: pct(avg.final, MAX.final) },
   ]
-  const bands = useMemo(() => GRADE_SCALE.map(([lo, g], i) => {
-    const hi = i === 0 ? 101 : GRADE_SCALE[i - 1][0]
-    return { name: g, value: students.filter((s) => s.total != null && s.total >= lo && s.total < hi).length }
-  }).filter((b) => b.value > 0), [students])
+  const bands = useMemo(() => [
+    { name: '90–100', lo: 90, hi: 101 },
+    { name: '80–90', lo: 80, hi: 90 },
+    { name: '70–80', lo: 70, hi: 80 },
+    { name: '60–70', lo: 60, hi: 70 },
+    { name: '50–60', lo: 50, hi: 60 },
+    { name: 'Below 50', lo: -Infinity, hi: 50 },
+  ].map((b) => ({
+    name: b.name,
+    value: students.filter((s) => s.total != null && s.total >= b.lo && s.total < b.hi).length,
+  })).filter((b) => b.value > 0), [students])
   const quizTrend = [
     { name: 'Quiz 1', avg: avg.quiz1 }, { name: 'Quiz 2', avg: avg.quiz2 },
     { name: 'Quiz 3', avg: avg.quiz3 }, { name: 'Quiz 4*', avg: avg.quiz4 },
@@ -294,7 +295,7 @@ function Overview({ students, avg, openStudent }) {
   const scatter = students
     .filter((s) => s.midTotal != null && s.final != null)
     .map((s) => ({ x: s.midTotal, y: s.final, name: s.name, roll: s.roll, total: s.total }))
-  const aPlus = students.filter((s) => gradeOf(s.total) === 'A+').length
+  const eightyPlus = students.filter((s) => s.total >= 80).length
   const passed = students.filter((s) => s.total >= 50).length
   const histSpark = hist.map((h) => h.count)
 
@@ -306,8 +307,8 @@ function Overview({ students, avg, openStudent }) {
           <h2>Class Command Centre</h2>
           <p>BSEE 2025 · {students.length} students · Instructor: Dr Aqeel Ur Rehman</p>
           <div className="hero-band-tags">
-            <span className="glass-tag">Class average {fmt(avg.total)} / 100 · Grade {gradeOf(avg.total)}</span>
-            <span className="glass-tag">{aPlus} × A+</span>
+            <span className="glass-tag">Class average {fmt(avg.total)} / 100</span>
+            <span className="glass-tag">{eightyPlus} at 80+</span>
             <span className="glass-tag">{passed}/{students.length} at 50+</span>
           </div>
         </div>
@@ -320,9 +321,9 @@ function Overview({ students, avg, openStudent }) {
 
       <div className="grid stats">
         <StatCard icon="users" label="Students" value={students.length} sub="BSEE 2025" />
-        <StatCard icon="chart" label="Class Average Total" value={`${fmt(avg.total)} / 100`} sub={`Grade ${gradeOf(avg.total)} · Aggregate + Final`} spark={histSpark} />
-        <StatCard icon="trophy" label="Highest" value={`${fmt(top[0]?.total)} / 100`} sub={top[0] ? `${top[0].name} (${top[0].roll}) · ${gradeOf(top[0].total)}` : ''} />
-        <StatCard icon="target" label="Lowest" value={`${fmt(bottom[0]?.total)} / 100`} sub={bottom[0] ? `${bottom[0].name} (${bottom[0].roll}) · ${gradeOf(bottom[0].total)}` : ''} />
+        <StatCard icon="chart" label="Class Average Total" value={`${fmt(avg.total)} / 100`} sub="Aggregate + Final" spark={histSpark} />
+        <StatCard icon="trophy" label="Highest" value={`${fmt(top[0]?.total)} / 100`} sub={top[0] ? `${top[0].name} (${top[0].roll})` : ''} />
+        <StatCard icon="target" label="Lowest" value={`${fmt(bottom[0]?.total)} / 100`} sub={bottom[0] ? `${bottom[0].name} (${bottom[0].roll})` : ''} />
         <StatCard icon="book" label="Average Aggregate" value={`${fmt(avg.aggregate)} / 50`} sub="Pre-finals" spark={quizTrend.map((q) => q.avg)} />
         <StatCard icon="pen" label="Average Final" value={`${fmt(avg.final)} / 50`} sub={`${students.filter((s) => s.final != null).length} finals entered`} />
         <StatCard icon="chart" label="Average Mid" value={`${fmt(avg.mid)} / 30`} sub={`${fmt(pct(avg.mid, 30), 0)}%`} />
@@ -343,7 +344,7 @@ function Overview({ students, avg, openStudent }) {
           </ResponsiveContainer>
         </div>
         <div className="card">
-          <h3>Grade Bands</h3>
+          <h3>Marks Bands (Total / 100)</h3>
           <ResponsiveContainer width="100%" height={285}>
             <PieChart margin={{ top: 16, right: 24, bottom: 4, left: 24 }}>
               <Pie data={bands} dataKey="value" nameKey="name" innerRadius={46} outerRadius={76} paddingAngle={2} label>
@@ -407,7 +408,7 @@ function Overview({ students, avg, openStudent }) {
                   <div className="chart-tip">
                     <b>{payload[0].payload.name}</b> ({payload[0].payload.roll})<br />
                     Mid {fmt(payload[0].payload.x)} / 30 · Final {fmt(payload[0].payload.y)} / 50<br />
-                    Total {fmt(payload[0].payload.total)} · {gradeOf(payload[0].payload.total)}
+                    Total {fmt(payload[0].payload.total)} / 100
                   </div>
                 ) : null} />
               <Scatter data={scatter} fill="var(--accent2)" fillOpacity={0.75} />
@@ -435,7 +436,7 @@ function Leaderboard({ title, list, openStudent, medals }) {
             <span className={medals && i < 3 ? `rank medal m${i + 1}` : 'rank'}>{medals && i < 3 ? i + 1 : `#${s.rank}`}</span>
             <span className="leader-name">{s.name}<small>{s.roll}</small></span>
             <Bar01 value={s.total} />
-            <span className="leader-score"><b>{fmt(s.total)}</b><GradePill total={s.total} /></span>
+            <span className="leader-score"><b>{fmt(s.total)}</b></span>
           </button>
         ))}
       </div>
@@ -451,7 +452,7 @@ function StudentsTable({ students, openStudent, density }) {
     ['rank', 'Rank'], ['name', 'Student'], ['roll', 'Roll No'],
     ['quizWeight', 'Quiz /9'], ['assignmentWeight', 'Assign /4'],
     ['midTotal', 'Mid /30'], ['cep', 'CEP /7'], ['aggregate', 'Aggregate /50'],
-    ['final', 'Final /50'], ['total', 'Total /100'], ['grade', 'Grade'],
+    ['final', 'Final /50'], ['total', 'Total /100'],
   ]
   const rows = useMemo(() => {
     const q = filter.trim().toLowerCase()
@@ -502,7 +503,7 @@ function StudentsTable({ students, openStudent, density }) {
                 <td>{fmt(s.quizWeight)}</td><td>{fmt(s.assignmentWeight)}</td>
                 <td>{fmt(s.midTotal)}</td><td>{fmt(s.cep)}</td>
                 <td>{fmt(s.aggregate)}</td><td>{fmt(s.final)}</td>
-                <td><b>{fmt(s.total)}</b></td><td><GradePill total={s.total} /></td>
+                <td><b>{fmt(s.total)}</b></td>
               </tr>
             ))}
           </tbody>
@@ -554,7 +555,6 @@ function StudentDetail({ s, students, avg, back }) {
           <h2>{s.name}</h2>
           <div className="hero-sub">{s.roll} · BSEE 2025 · Numerical Analysis (MT241T)</div>
           <div className="hero-tags">
-            <span className="tag grade-tag">Grade {gradeOf(s.total)}</span>
             <span className="tag">Rank #{s.rank} of {students.length}</span>
             <span className="tag">{s.percentile}th percentile</span>
           </div>
@@ -633,7 +633,7 @@ function StudentDetail({ s, students, avg, back }) {
 
       <div className="grid two no-print">
         <div className="card">
-          <h3>Grade Projection</h3>
+          <h3>Total Projection</h3>
           <p className="hint">Slide the expected final marks to see the projected total.</p>
           <div className="slider-row">
             <input type="range" min="0" max="50" step="0.5" value={expectedFinal}
@@ -641,7 +641,7 @@ function StudentDetail({ s, students, avg, back }) {
             <b>{fmt(Number(expectedFinal), 1)} / 50</b>
           </div>
           <div className="projection">
-            Projected total: <b>{fmt(projected)} / 100</b> · Grade <GradePill total={projected} />
+            Projected total: <b>{fmt(projected)} / 100</b>
           </div>
           <p className="hint">Aggregate {fmt(s.aggregate)} + Final {fmt(Number(expectedFinal), 1)} = {fmt(projected)}</p>
         </div>
@@ -654,7 +654,7 @@ function StudentDetail({ s, students, avg, back }) {
                 const need = target - (s.aggregate ?? 0)
                 return (
                   <tr key={target}>
-                    <td>{target} ({gradeOf(target)})</td>
+                    <td>{target}</td>
                     <td>{need <= 0 ? '0' : fmt(need)}</td>
                     <td>{need <= 0 ? 'Already secured' : need > 50 ? 'Not possible' : 'Achievable'}</td>
                   </tr>
@@ -680,7 +680,6 @@ function Compare({ students }) {
   }))
   const rows = [
     ['Total / 100', a.total, b.total],
-    ['Grade', gradeOf(a.total), gradeOf(b.total)],
     ['Rank', `#${a.rank}`, `#${b.rank}`],
     ['Aggregate / 50', a.aggregate, b.aggregate], ['Final / 50', a.final, b.final],
     ['Mid / 30', a.midTotal, b.midTotal], ['Quizzes / 9', a.quizWeight, b.quizWeight],
@@ -863,7 +862,7 @@ function AdminPortal({ students, admin, setAdmin, applyEdit, resetEdits, editCou
           <button className="btn ghost" onClick={logout}>Log out</button>
         </div>
         <p className="hint">
-          Edit any mark below — totals, aggregate, grade and rank recalculate instantly across the whole dashboard.
+          Edit any mark below — totals, aggregate and rank recalculate instantly across the whole dashboard.
           Blank = not entered. {editCount > 0
             ? `${editCount} local edit${editCount === 1 ? '' : 's'} saved in this browser.`
             : 'No local edits yet — showing sheet data.'}
@@ -883,7 +882,7 @@ function AdminPortal({ students, admin, setAdmin, applyEdit, resetEdits, editCou
               <tr>
                 <th className="sticky-col">Student</th>
                 {EDIT_FIELDS.map((f) => <th key={f.key}>{f.label}<br /><small>/ {f.max}</small></th>)}
-                <th>Aggregate /50</th><th>Final /50</th><th>Total /100</th><th>Grade</th><th>Rank</th>
+                <th>Aggregate /50</th><th>Final /50</th><th>Total /100</th><th>Rank</th>
               </tr>
             </thead>
             <tbody>
@@ -899,7 +898,6 @@ function AdminPortal({ students, admin, setAdmin, applyEdit, resetEdits, editCou
                   <td><b>{fmt(s.aggregate)}</b></td>
                   <td><b>{fmt(s.final)}</b></td>
                   <td><b>{fmt(s.total)}</b></td>
-                  <td><GradePill total={s.total} /></td>
                   <td>#{s.rank}</td>
                 </tr>
               ))}
